@@ -1,5 +1,18 @@
 # Notice
 
+This is Focused Ah Horse, a changed version of Digital Habits: Focus (changed
+since December 2026). It has its own name and icon, and is not made or endorsed
+by the Centre for Digital Habits. Their own notice
+starts at "Digital Habits: Focus" below.
+
+The icon is cropped from
+["Nokota Horses cropped.jpg"](https://commons.wikimedia.org/wiki/File:Nokota_Horses_cropped.jpg)
+by François Marchal, derivative work by Dana boomer, licensed under
+[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The icon files
+(`icon-*.png`, `popup-*.png` and `large-w-background-1024.png` in
+`Shared (Extension)/Resources/images`) are cropped and resized from it, and are
+under that same licence.
+
 Digital Habits: Focus
 Copyright © Centre for Digital Habits CIC and contributors
 

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "default_locale": "en",
-  "name": "Digital Habits: Focus",
-  "description": "Hide distractions on any site (YouTube, Instagram, LinkedIn, and more).",
+  "name": "Focused Ah Horse",
+  "description": "A horse that puts blinkers on distracting websites (YouTube, Instagram, Reddit and more).",
   "version": "6.12.1",
   "icons": {
     "48": "images/icon-48.png",
@@ -52,7 +52,7 @@
   "web_accessible_resources": [
     {
       "resources": [
-        "images/calm.svg"
+        "images/horse-calm.svg"
       ],
       "matches": [
         "<all_urls>"
@@ -61,7 +61,7 @@
   ],
   "browser_specific_settings": {
     "gecko": {
-      "id": "mindshield@example.com",
+      "id": "focused-ah-horse@example.com",
       "strict_min_version": "109.0",
       "data_collection_permissions": {
         "required": [

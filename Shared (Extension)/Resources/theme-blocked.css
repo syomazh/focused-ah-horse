@@ -1,0 +1,124 @@
+/* This fork's look for blocked.html, loaded after its own styles. See theme.css. */
+
+:root {
+  --bg: #ffffff;
+  --card-bg: #ffffff;
+  --card-border: #a2a9b1;
+  --card-shadow: none;
+  --text-primary: #202122;
+  --text-secondary: #202122;
+  --text-muted: #54595d;
+  --divider: #c8ccd1;
+  --box: #f8f9fa;
+  --pill-fallback: #3366cc;
+  --footer-text: #54595d;
+  --footer-link: #3366cc;
+  --heart: #bf3c2c;
+  --font-heading: "Linux Libertine", Georgia, Times, "Source Serif 4", serif;
+  --font-body: sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101418;
+    --card-bg: #101418;
+    --card-border: #72777d;
+    --card-shadow: none;
+    --text-primary: #eaecf0;
+    --text-secondary: #eaecf0;
+    --text-muted: #a2a9b1;
+    --divider: #54595d;
+    --box: #202122;
+    --pill-fallback: #3366cc;
+    --footer-text: #a2a9b1;
+    --footer-link: #88a3e8;
+    --heart: #fd7865;
+  }
+}
+
+body {
+  justify-content: flex-start;
+}
+
+main,
+body.popup-mode main {
+  max-width: 640px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  text-align: left;
+}
+
+.app-icon,
+body.popup-mode .app-icon {
+  float: right;
+  width: 40px;
+  height: 40px;
+  margin: 0 0 4px 12px;
+}
+
+h1,
+body.popup-mode h1 {
+  display: flow-root;
+  margin: 0 0 10px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--card-border);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+body.popup-mode h1 {
+  font-size: 22px;
+}
+
+.subtitle,
+body.popup-mode .subtitle {
+  margin-bottom: 14px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.blocklist-pill {
+  border-radius: 2px;
+}
+
+.details,
+body.popup-mode .details {
+  gap: 0;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid var(--card-border);
+  background: var(--box);
+}
+
+.detail-row,
+body.popup-mode .detail-row {
+  justify-content: flex-start;
+  padding: 6px 8px;
+  font-size: 14px;
+}
+
+.detail-row + .detail-row {
+  border-top: 1px solid var(--divider);
+}
+
+.detail-row .label {
+  flex: 0 0 30%;
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.detail-row .value {
+  font-weight: 400;
+  text-align: left;
+}
+
+footer a {
+  text-decoration: none;
+}
+
+footer a:hover {
+  color: var(--footer-link);
+  text-decoration: underline;
+}

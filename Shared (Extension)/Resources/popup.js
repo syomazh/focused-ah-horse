@@ -232,7 +232,9 @@ document.addEventListener('DOMContentLoaded', function () {
             const toggle = document.getElementById('usagePingToggle');
             if (!toggle) return;
 
-            if (chrome.runtime.getURL('').startsWith('moz-extension://')) {
+            // This fork sends no count in any browser (SEND_USAGE_PING in background.js).
+            const sendsNoCount = true;
+            if (sendsNoCount) {
                 // The switch is all the Admin section holds, so hide the section.
                 const section = toggle.closest('.settings-section') || toggle.closest('.settings-row');
                 if (section) section.style.display = 'none';
@@ -304,7 +306,7 @@ document.addEventListener('DOMContentLoaded', function () {
             // no "we count" line and no "How we count" details.
             if (chrome.runtime.getURL('').startsWith('moz-extension://')) {
                 const lead = document.getElementById('eula-privacy-lead');
-                if (lead) lead.textContent = 'We collect no personal data, and Focus sends nothing to us.';
+                if (lead) lead.textContent = 'It collects nothing and sends nothing. It is a horse.';
                 const details = document.getElementById('eula-how-we-count');
                 if (details) details.style.display = 'none';
             }
@@ -329,7 +331,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (checkbox) checkbox.removeEventListener('change', onCheckboxChange);
                 const originalText = continueBtn.textContent;
                 continueBtn.disabled = true;
-                continueBtn.textContent = 'Continuing...';
+                continueBtn.textContent = 'Galloping…';
                 const toSet = {};
                 toSet[EULA_STORAGE_KEY] = {
                     acceptedRevision: CURRENT_EULA_REVISION,
@@ -379,7 +381,7 @@ document.addEventListener('DOMContentLoaded', function () {
         let isSettingsLocked = false;
         let protectedHiddenAtLock = new Set();
         let unlockWaitTime = 10;
-        const DEFAULT_UNLOCK_WAIT_TEXT = "What's your intention?";
+        const DEFAULT_UNLOCK_WAIT_TEXT = "Hold your horses. What did you come here for?";
         let unlockWaitText = DEFAULT_UNLOCK_WAIT_TEXT;
 
         function resolveUnlockWaitText(raw) {
@@ -413,7 +415,9 @@ document.addEventListener('DOMContentLoaded', function () {
         opensCount = opensCount ? parseInt(opensCount, 10) + 1 : 1;
         localStorage.setItem('opensCount', opensCount);
         let noThanksClicked = localStorage.getItem('noThanksClicked') === 'true';
-        if (opensCount % 10 === 0 && !noThanksClicked) {
+        // Off in this fork: the review links go to the original extension's store pages.
+        const SHOW_REVIEW_PROMPT = false;
+        if (SHOW_REVIEW_PROMPT && opensCount % 10 === 0 && !noThanksClicked) {
             var reviewPrompt = document.getElementById('reviewPrompt');
             if (reviewPrompt) reviewPrompt.style.display = 'block';
         }
@@ -619,7 +623,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             unlockedIcon.style.display = isSettingsLocked ? 'none' : 'block';
             lockedIcon.style.display = isSettingsLocked ? 'block' : 'none';
-            lockBtn.title = isSettingsLocked ? 'Unlock settings' : 'Lock settings';
+            lockBtn.title = isSettingsLocked ? 'Unlock the stable' : 'Lock the stable';
             lockBtn.setAttribute('aria-label', lockBtn.title);
             lockBtn.setAttribute('aria-pressed', isSettingsLocked ? 'true' : 'false');
 
@@ -646,7 +650,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 row.classList.toggle('lock-protected', locked);
                 if (removeButton) {
                     removeButton.disabled = locked;
-                    removeButton.title = locked ? 'Locked while settings are locked' : 'Remove';
+                    removeButton.title = locked ? 'The stable is locked' : 'Remove';
                 }
             });
         }
@@ -907,11 +911,11 @@ document.addEventListener('DOMContentLoaded', function () {
                         <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                     </svg>
                 </div>
-                <h3 id="lock-start-title">Commit to staying focused?</h3>
-                <p class="lock-start-message">Your hidden elements stay hidden until you unlock — and to unlock you will have to wait <strong>${waitLabel}</strong>.</p>
-                <button type="button" id="accept-lock-start" class="lock-start-primary-btn">Lock in</button>
-                <button type="button" id="cancel-lock-start" class="lock-start-secondary-btn">Not now</button>
-                <p class="lock-start-footer">Change the wait time in <button type="button" id="lock-start-settings-link" class="lock-start-settings-link">Settings</button>.</p>`;
+                <h3 id="lock-start-title">Lock the stable door?</h3>
+                <p class="lock-start-message">Everything you’ve hidden stays hidden until you unlock the stable, and unlocking takes <strong>${waitLabel}</strong>.</p>
+                <button type="button" id="accept-lock-start" class="lock-start-primary-btn">Lock the stable</button>
+                <button type="button" id="cancel-lock-start" class="lock-start-secondary-btn">Neigh</button>
+                <p class="lock-start-footer">Change the wait time in the <button type="button" id="lock-start-settings-link" class="lock-start-settings-link">Tack room</button>.</p>`;
 
             overlay.appendChild(dialog);
             document.body.appendChild(overlay);
@@ -981,7 +985,7 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('accept-lock-start').addEventListener('click', function () {
                 closeDialog();
                 onConfirm();
-                showToast(`Locked in. To change locked settings, click the lock icon again and wait ${waitLabel}.`);
+                showToast(`Stable locked. To change anything, click the lock again and wait ${waitLabel}.`);
             });
             cancelBtn.addEventListener('click', closeDialog);
             settingsBtn.addEventListener('click', function (e) {
@@ -1247,7 +1251,7 @@ document.addEventListener('DOMContentLoaded', function () {
             lockBtn.addEventListener('click', function () {
                 if (!isSettingsLocked) {
                     if (!hasSomethingToLock()) {
-                        showToast('Nothing to lock yet. Hide something, or turn on Greyscale, Delay or Redirect, then lock.');
+                        showToast('The stable is empty. Hide something or turn on one of the three settings at the top, then lock it.');
                         return;
                     }
                     const waitSecs = clampSecondsField(unlockWaitTime);
@@ -1286,7 +1290,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (addButton) {
                     isSelectionModeActive = false;
                     addButton.classList.remove('active');
-                    addButton.textContent = 'Pick…';
+                    addButton.textContent = 'Lasso…';
                 }
             }
         });
@@ -1407,7 +1411,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         function showEditDialog(siteIdentifier, selector, name, onSave, options) {
             options = options || {};
-            const dialogTitle = options.title || 'Edit pick';
+            const dialogTitle = options.title || 'Edit catch';
             const saveLabel = options.saveLabel || 'Save';
             const showRemove = typeof options.onRemove === 'function' && !options.selectorLocked;
 
@@ -1915,11 +1919,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
             let openFeature = null;
 
-            function makeCard(feature, name, iconHtml) {
+            function makeCard(feature, name, plainName, iconHtml) {
                 const card = document.createElement('button');
                 card.type = 'button';
                 card.className = 'feature-card';
                 card.dataset.feature = feature;
+                card.title = plainName;
                 card.innerHTML = `
                     <span class="feature-card-name">${name}</span>
                     <span class="feature-card-foot">
@@ -1931,9 +1936,9 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             const cards = {
-                grayscale: makeCard('grayscale', 'Greyscale', '<img src="images/feature-greyscale.svg" alt="">'),
-                delay: makeCard('delay', 'Delay', HOURGLASS_ICON),
-                redirect: makeCard('redirect', 'Redirect', '<img src="images/feature-redirect.svg" alt="">')
+                grayscale: makeCard('grayscale', 'Dapple grey', 'Greyscale', '<img src="images/feature-greyscale.svg" alt="">'),
+                delay: makeCard('delay', 'Hold your horses', 'Delay', HOURGLASS_ICON),
+                redirect: makeCard('redirect', 'Trot elsewhere', 'Redirect', '<img src="images/horseshoe.svg" alt="">')
             };
             const toggles = { grayscale: grayscaleToggle, delay: delayToggle, redirect: redirectToggle };
 
@@ -1963,7 +1968,7 @@ document.addEventListener('DOMContentLoaded', function () {
             delayPanel.hidden = true;
             const delayLine = document.createElement('div');
             delayLine.className = 'feature-panel-line';
-            delayLine.appendChild(document.createTextNode('Delay by'));
+            delayLine.appendChild(document.createTextNode('Hold for'));
             if (secondsInput) delayLine.appendChild(secondsInput);
             delayLine.appendChild(document.createTextNode('sec'));
             delayPanel.appendChild(delayLine);
@@ -1980,7 +1985,7 @@ document.addEventListener('DOMContentLoaded', function () {
             redirectTitle.className = 'feature-panel-title';
             redirectTitle.id = 'redirect-panel-title';
             redirectTitle.htmlFor = 'redirectUrl';
-            redirectTitle.textContent = 'Redirect to';
+            redirectTitle.textContent = 'Trot to';
             redirectPanel.appendChild(redirectTitle);
             if (redirectDetails) redirectPanel.appendChild(redirectDetails);
             redirectPanel.appendChild(panelFooter('redirect'));
@@ -2540,7 +2545,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const redirectToCurrentSiteHeading = document.getElementById('redirect-to-current-site-heading');
             if (!toggle || !urlInput || !loopWarning || !redirectToCurrentSiteHeading) return;
 
-            redirectToCurrentSiteHeading.textContent = `Redirects to ${getPopupDisplayHost()}`;
+            redirectToCurrentSiteHeading.textContent = `Trots over to ${getPopupDisplayHost()}`;
 
             const urlKey = `${siteIdentifier}RedirectUrl`;
             const allPagesKey = `${siteIdentifier}RedirectAllPages`;
@@ -2619,7 +2624,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const sameSite = raw.startsWith('/') || site(extractRedirectDestinationHost(raw)) === site(currentPageHostname);
                 const title = document.getElementById('redirect-panel-title');
                 const host = getPopupDisplayHost();
-                if (title) title.textContent = !raw ? 'Redirect to' : sameSite ? `Redirect from the ${host} home page to` : `Redirect all of ${host} to`;
+                if (title) title.textContent = !raw ? 'Trot to' : sameSite ? `Trot from the ${host} home page to` : `Trot all of ${host} to`;
                 allPagesRow.hidden = !sameSite;
             }
 
@@ -2762,7 +2767,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 const title = document.createElement('div');
                 title.className = 'hide-distractions-title';
-                title.textContent = 'Hide distractions';
+                title.textContent = 'Put blinkers on';
                 controls.prepend(title);
             }
 
@@ -2770,7 +2775,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (list) {
                 const picksHeading = document.createElement('h2');
                 picksHeading.className = 'your-picks-heading';
-                picksHeading.textContent = 'Your picks';
+                picksHeading.textContent = 'Lassoed';
                 list.insertAdjacentElement('beforebegin', picksHeading);
             }
             setupPopupTabOrder();
@@ -2827,7 +2832,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const addButton = currentPickButton();
             if (!addButton) return;
             addButton.classList.toggle('active', active);
-            addButton.textContent = active ? 'Click to hide' : 'Pick…';
+            addButton.textContent = active ? 'Lassoing…' : 'Lasso…';
         }
 
         /*
@@ -2846,7 +2851,7 @@ document.addEventListener('DOMContentLoaded', function () {
             note.className = 'page-needs-reload';
             note.setAttribute('role', 'status');
             const text = document.createElement('p');
-            text.textContent = 'Reload this page to use Focus on it.';
+            text.textContent = 'Reload this page to let the horse in.';
             const button = document.createElement('button');
             button.type = 'button';
             button.textContent = 'Reload page';
@@ -2915,12 +2920,12 @@ document.addEventListener('DOMContentLoaded', function () {
                     if (isSelectionModeActive) {
                         isSelectionModeActive = false;
                         addButton.classList.remove('active');
-                        addButton.textContent = 'Pick…';
+                        addButton.textContent = 'Lasso…';
                         setActiveTabSelection(false);
                     } else {
                         isSelectionModeActive = true;
                         addButton.classList.add('active');
-                        addButton.textContent = 'Click to hide';
+                        addButton.textContent = 'Lassoing…';
                         setActiveTabSelection(true);
                     }
                 });
@@ -2983,7 +2988,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const frame = document.createElement('iframe');
             frame.className = 'blocked-page-frame';
-            frame.title = 'Blocked by Digital Habits: Blocker';
+            frame.title = 'Blocked page';
             try {
                 const frameUrl = new URL(normalizeBlockedPageUrl(blockedPageUrl));
                 frameUrl.searchParams.set('popup', '1');
@@ -3025,7 +3030,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 currentURL = new URL(tab[0].url);
             } catch (e) {
                 console.warn("Invalid URL:", tab[0].url);
-                showUnsupportedPageMessage(`Cannot run on this page (${tab[0].url.split('/')[0]}...).`);
+                showUnsupportedPageMessage(`This horse can't run on this page (${tab[0].url.split('/')[0]}...).`);
                 return;
             }
 
@@ -3036,7 +3041,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             // Extension pages aren't sites (Safari uses the extension UUID as hostname).
             if (/^(chrome|chrome-extension|moz-extension|safari-web-extension|about):/.test(currentURL.protocol)) {
-                showUnsupportedPageMessage('Open a website tab to use Digital Habits: Focus.');
+                showUnsupportedPageMessage('This horse only runs on websites. Open one and try again.');
                 return;
             }
 
@@ -3103,7 +3108,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 });
 
             } else {
-                showUnsupportedPageMessage(`Extension cannot modify this page (${currentURL.protocol}//...).`);
+                showUnsupportedPageMessage(`This horse can't go on this page (${currentURL.protocol}//...).`);
             }
 
             if (currentSiteIdentifier) {

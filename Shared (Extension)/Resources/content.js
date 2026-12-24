@@ -1,25 +1,24 @@
 (function () {
 
     // --- All helper functions are defined first, making them available to the entire script ---
-    // Centre for Digital Habits design system (light), as in popup.css and
-    // To-Do: cream, ink, green. Dark surfaces keep their own colours.
+    // This fork's colours, as in theme.css. The names are upstream's.
     const REDD = {
-        canvas: '#f5f1ea',
-        navy: '#1b3d4a',
-        body: '#1b3d4a',
-        muted: '#586f77',
-        borderSubtle: '#d2d4d0',
-        teal: '#005d53',
-        tealHover: '#004d45',
+        canvas: '#ffffff',
+        navy: '#202122',
+        body: '#202122',
+        muted: '#54595d',
+        borderSubtle: '#a2a9b1',
+        teal: '#3366cc',
+        tealHover: '#3056a9',
         card: '#ffffff',
-        tealSoft: '#dbf0ea',
+        tealSoft: '#f1f4fd',
         dark: {
-            surface: 'rgba(30, 41, 59, 0.96)',
-            text: '#f1f5f9',
-            border: 'rgba(51, 65, 85, 0.8)',
-            teal: '#3dbfb0',
-            tealHover: '#2a9d8f',
-            selectorTipBg: 'rgba(15, 23, 42, 0.98)',
+            surface: '#101418',
+            text: '#eaecf0',
+            border: '#72777d',
+            teal: '#88a3e8',
+            tealHover: '#a6bbf5',
+            selectorTipBg: '#101418',
         },
     };
 
@@ -276,13 +275,13 @@
         return true;
     }
 
-    const PICKER_FONT = 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, Helvetica, sans-serif';
-    const PICK_ORANGE = '#e07a3f';      // outlines: dashed on hover, solid once chosen
-    const PICK_GREEN = '#005d53';       // the tab on a chosen area, and the hidden-area box
-    const PICK_GREEN_HOVER = '#004d45';
-    const PICK_CHIP = '#dbf0ea';        // Hide, light on the green tab
-    const PICK_CHIP_HOVER = '#c6e6dd';
-    const PICK_INK = '#1b3d4a';         // the hint tag and the closing note
+    const PICKER_FONT = 'sans-serif';
+    const PICK_OUTLINE = '#3366cc';     // outlines: dashed on hover, solid once chosen
+    const PICK_FILL = '#3366cc';        // the tab on a chosen area, and the hidden-area box
+    const PICK_FILL_HOVER = '#3056a9';
+    const PICK_CHIP = '#ffffff';        // Hide, light on the blue tab
+    const PICK_CHIP_HOVER = '#eaecf0';
+    const PICK_INK = '#202122';         // the hint tag and the closing note
     const PICK_UI_ATTR = 'data-redd-picker-ui';
 
     function namingColors() {
@@ -290,9 +289,9 @@
         return {
             surface: dark ? REDD.dark.surface : REDD.card,
             text: dark ? REDD.dark.text : REDD.navy,
-            muted: dark ? '#94a3b8' : REDD.muted,
+            muted: dark ? '#a2a9b1' : REDD.muted,
             border: dark ? REDD.dark.border : REDD.borderSubtle,
-            link: dark ? REDD.dark.teal : PICK_GREEN,
+            link: dark ? REDD.dark.teal : PICK_FILL,
         };
     }
 
@@ -311,9 +310,9 @@
     function createHighlightOverlay() {
         if (!highlightOverlay) {
             highlightOverlay = makeOverlay();
-            highlightOverlay.style.border = `2px dashed ${PICK_ORANGE}`;
-            highlightOverlay.style.borderRadius = '4px';
-            highlightOverlay.style.backgroundColor = 'rgba(224, 122, 63, 0.08)';
+            highlightOverlay.style.border = `2px dashed ${PICK_OUTLINE}`;
+            highlightOverlay.style.borderRadius = '0';
+            highlightOverlay.style.backgroundColor = 'rgba(51, 102, 204, 0.08)';
         }
         return ensureMounted(highlightOverlay);
     }
@@ -321,8 +320,8 @@
     function createSelectionOverlay() {
         if (!selectionOverlay) {
             selectionOverlay = makeOverlay();
-            selectionOverlay.style.border = `3px solid ${PICK_ORANGE}`;
-            selectionOverlay.style.backgroundColor = 'rgba(224, 122, 63, 0.14)';
+            selectionOverlay.style.border = `3px solid ${PICK_OUTLINE}`;
+            selectionOverlay.style.backgroundColor = 'rgba(51, 102, 204, 0.14)';
         }
         return ensureMounted(selectionOverlay);
     }
@@ -444,19 +443,19 @@
     }
 
     /*
-     * Buttons: 'chip' (Hide, light on the green tab), 'ghost' (white text on
+     * Buttons: 'chip' (Hide, light on the blue tab), 'ghost' (white text on
      * the tab), 'primary' (Save), 'link' (Undo).
      */
     function styleButton(button, variant) {
         const s = button.style;
-        s.borderRadius = '6px';
+        s.borderRadius = '2px';
         s.padding = variant === 'link' ? '2px 0' : '6px 10px';
         s.minWidth = '0';
         s.minHeight = '0';
         s.height = 'auto';
         s.width = 'auto';
         s.fontSize = '14px';
-        s.fontWeight = '600';
+        s.fontWeight = '700';
         s.lineHeight = '1.25';
         s.whiteSpace = 'nowrap';
         s.border = '0';
@@ -469,18 +468,18 @@
         s.transition = 'background-color 0.15s ease';
         s.outline = 'none';
         s.outlineOffset = '1px';
-        s.textDecoration = variant === 'link' ? 'underline' : 'none';
+        s.textDecoration = 'none';
         s.textUnderlineOffset = '3px';
 
         function paint(hover) {
             if (variant === 'chip') {
                 s.background = hover ? PICK_CHIP_HOVER : PICK_CHIP;
-                s.color = PICK_GREEN;
+                s.color = PICK_FILL;
             } else if (variant === 'ghost') {
                 s.background = hover ? 'rgba(255, 255, 255, 0.16)' : 'transparent';
                 s.color = '#ffffff';
             } else if (variant === 'primary') {
-                s.background = hover ? PICK_GREEN_HOVER : PICK_GREEN;
+                s.background = hover ? PICK_FILL_HOVER : PICK_FILL;
                 s.color = '#ffffff';
                 s.padding = '8px 16px';
             } else {
@@ -578,14 +577,14 @@
             s.alignItems = 'center';
             s.gap = '8px';
             s.padding = '3px 3px 3px 9px';
-            s.borderRadius = '5px';
+            s.borderRadius = '2px';
             s.background = PICK_INK;
             s.color = '#ffffff';
             s.fontSize = '13px';
             s.lineHeight = '1.3';
             s.whiteSpace = 'nowrap';
             const action = document.createElement('span');
-            action.textContent = 'Click to select';
+            action.textContent = 'Click to lasso';
             action.style.fontWeight = '700';
             const exit = document.createElement('span');
             exit.textContent = 'Esc or';
@@ -597,7 +596,7 @@
             done.title = 'Stop choosing (Esc)';
             done.style.padding = '2px 8px';
             done.style.fontSize = '12px';
-            done.style.borderRadius = '4px';
+            done.style.borderRadius = '2px';
             hoverTag.appendChild(action);
             hoverTag.appendChild(exit);
             hoverTag.appendChild(done);
@@ -653,7 +652,7 @@
             s.alignItems = 'center';
             s.gap = '12px';
             s.padding = '6px 6px 6px 14px';
-            s.borderRadius = '10px';
+            s.borderRadius = '2px';
             s.background = PICK_INK;
             s.color = '#ffffff';
             s.fontSize = '14px';
@@ -661,7 +660,7 @@
             s.whiteSpace = 'nowrap';
             s.boxShadow = '0 8px 20px -6px rgba(0, 0, 0, 0.35)';
             const text = document.createElement('span');
-            text.textContent = 'Tap something to select it';
+            text.textContent = 'Tap something to lasso it';
             touchBar.appendChild(text);
             touchBar.appendChild(makePickerButton('Done', 'chip', () => stopSelecting(false)));
         }
@@ -860,7 +859,7 @@
             s.gap = '4px';
             s.maxWidth = '100vw';
             s.padding = '5px 6px 5px 12px';
-            s.background = PICK_GREEN;
+            s.background = PICK_FILL;
             s.color = '#ffffff';
             s.fontSize = '14px';
             s.cursor = 'default';
@@ -972,7 +971,7 @@
     function placePickTab() {
         if (!pickTab || !pendingElement) return;
         const side = attachToOutline(pickTab, pendingElement.getBoundingClientRect(), 0);
-        pickTab.style.borderRadius = side === 'above' ? '8px 8px 0 0' : side === 'below' ? '0 0 8px 8px' : '0 0 8px 0';
+        pickTab.style.borderRadius = side === 'above' ? '2px 2px 0 0' : side === 'below' ? '0 0 2px 2px' : '0 0 2px 0';
     }
 
     function setPendingArea(el) {
@@ -1044,8 +1043,8 @@
 
         const box = makeOverlay();
         box.setAttribute(PICK_UI_ATTR, '');
-        box.style.border = `2px dashed ${PICK_GREEN}`;
-        box.style.borderRadius = '6px';
+        box.style.border = `2px dashed ${PICK_FILL}`;
+        box.style.borderRadius = '0';
         if (!ensureMounted(box)) return;
 
         const card = makeUi('div');
@@ -1054,7 +1053,7 @@
         s.zIndex = '2147483647';
         s.pointerEvents = 'auto';
         s.padding = '12px';
-        s.borderRadius = '10px';
+        s.borderRadius = '2px';
         s.cursor = 'default';
         s.boxShadow = '0 8px 20px -8px rgba(0, 0, 0, 0.25)';
 
@@ -1069,10 +1068,10 @@
         input.spellcheck = false;
         Object.assign(input.style, {
             flex: '1', minWidth: '0', width: 'auto', height: 'auto',
-            padding: '8px 10px', borderRadius: '6px', fontSize: '15px', lineHeight: '1.3',
+            padding: '8px 10px', borderRadius: '2px', fontSize: '15px', lineHeight: '1.3',
             outline: 'none', boxShadow: 'none'
         });
-        input.addEventListener('focus', () => { input.style.borderColor = '#2f5fd0'; input.style.boxShadow = '0 0 0 1px #2f5fd0'; });
+        input.addEventListener('focus', () => { input.style.borderColor = PICK_FILL; input.style.boxShadow = `inset 0 0 0 1px ${PICK_FILL}`; });
         input.addEventListener('blur', () => { input.style.boxShadow = 'none'; paintNamingCard(); });
         row.appendChild(input);
         row.appendChild(makePickerButton('Save', 'primary', finishNaming));
@@ -1128,7 +1127,7 @@
         naming.card.style.border = `1px solid ${c.border}`;
         naming.input.style.background = c.surface;
         naming.input.style.color = c.text;
-        naming.input.style.border = `1px solid ${document.activeElement === naming.input ? '#2f5fd0' : c.border}`;
+        naming.input.style.border = `1px solid ${document.activeElement === naming.input ? PICK_FILL : c.border}`;
         naming.code.style.color = c.muted;
         naming.undo.style.color = c.link;
     }
@@ -1283,7 +1282,7 @@
             s.cursor = 'pointer';
             s.maxWidth = 'calc(100vw - 24px)';
             s.padding = '10px 14px';
-            s.borderRadius = '10px';
+            s.borderRadius = '2px';
             s.background = PICK_INK;
             s.color = '#ffffff';
             s.boxShadow = '0 10px 24px -8px rgba(0, 0, 0, 0.4)';
@@ -1293,12 +1292,12 @@
             // No arrow: a page can't tell where the browser puts Focus's icon
             // (pinned, in the extensions menu, or Safari's own toolbar).
             const title = document.createElement('div');
-            title.textContent = `${onPage} ${onPage === 1 ? 'item' : 'items'} hidden on this page`;
+            title.textContent = `${onPage} ${onPage === 1 ? 'item' : 'items'} put out to pasture`;
             title.style.fontWeight = '700';
             const body = document.createElement('div');
             body.textContent = onPage === 1
-                ? 'Open Focus to rename it or show it again.'
-                : 'Open Focus to rename them or show them again.';
+                ? 'Open Focused Ah Horse to rename it or bring it back.'
+                : 'Open Focused Ah Horse to rename them or bring them back.';
             body.style.opacity = '0.85';
             // A click anywhere closes the note; the × only shows that it can.
             const text = document.createElement('div');
@@ -1642,48 +1641,94 @@
                 pointer-events: auto !important;
                 display: flex !important;
                 flex-direction: column !important;
-                align-items: center !important;
-                justify-content: center !important;
+                align-items: stretch !important;
                 box-sizing: border-box !important;
                 margin: 0 !important;
-                padding: 24px !important;
+                padding: max(24px, 10vh) max(20px, calc(50vw - 30rem)) 24px !important;
+                overflow-y: auto !important;
                 background: ${REDD.canvas} !important;
                 color: ${REDD.body} !important;
-                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
-                text-align: center !important;
+                font-family: sans-serif !important;
+                font-size: 16px !important;
+                text-align: left !important;
                 opacity: 0;
                 transition: opacity 0.35s ease-in-out;
+            }
+            #${ACCESS_DELAY_OVERLAY_ID}.dark {
+                background: ${REDD.dark.surface} !important;
+                color: ${REDD.dark.text} !important;
             }
             #${ACCESS_DELAY_OVERLAY_ID}.show {
                 opacity: 1;
             }
             #${ACCESS_DELAY_OVERLAY_ID} .redd-focus-access-delay-message {
-                margin: 20px auto 10px auto !important;
-                width: min(92vw, 84rem) !important;
-                max-width: min(92vw, 84rem) !important;
-                box-sizing: border-box !important;
-                color: ${REDD.body} !important;
-                font-size: clamp(2.25rem, 6.5vw, 3.5rem) !important;
-                font-style: italic !important;
+                flex: none !important;
+                margin: 0 0 24px !important;
+                padding: 0 0 6px !important;
+                border: 0 !important;
+                border-bottom: 1px solid ${REDD.borderSubtle} !important;
+                color: inherit !important;
+                font-family: "Linux Libertine", Georgia, Times, "Source Serif 4", serif !important;
+                font-size: clamp(1.75rem, 5vw, 2.5rem) !important;
+                font-style: normal !important;
                 font-weight: 400 !important;
-                line-height: 140% !important;
-                text-align: center !important;
+                line-height: 1.3 !important;
+                text-align: left !important;
                 white-space: pre-wrap !important;
                 overflow-wrap: break-word !important;
-                word-wrap: break-word !important;
+            }
+            /* A captioned picture: the drawing, with the seconds left under it */
+            #${ACCESS_DELAY_OVERLAY_ID} .redd-focus-access-delay-figure {
+                flex: none !important;
+                align-self: center !important;
+                box-sizing: border-box !important;
+                width: min(100%, 260px) !important;
+                margin: 0 !important;
+                padding: 4px !important;
+                border: 1px solid #c8ccd1 !important;
+                background: #f8f9fa !important;
+            }
+            #${ACCESS_DELAY_OVERLAY_ID} .redd-focus-access-delay-picture {
+                padding: 24px 0 !important;
+                border: 1px solid #c8ccd1 !important;
+                background: #ffffff !important;
+                text-align: center !important;
             }
             #${ACCESS_DELAY_OVERLAY_ID} img {
-                width: min(40vw, 180px) !important;
+                display: inline-block !important;
+                width: 140px !important;
                 height: auto !important;
-                margin: 40px 0 !important;
+                margin: 0 !important;
                 animation: redd-focus-access-breathe 6s ease-in-out infinite;
             }
             #${ACCESS_DELAY_OVERLAY_ID} .redd-focus-access-delay-time {
                 margin: 0 !important;
-                color: ${REDD.muted} !important;
-                font-size: 1.5em !important;
-                font-weight: 600 !important;
-                line-height: 1.2 !important;
+                padding: 6px 4px 4px !important;
+                color: ${REDD.body} !important;
+                font-family: inherit !important;
+                font-size: 1.25rem !important;
+                font-variant-numeric: tabular-nums !important;
+                font-weight: 400 !important;
+                line-height: 1.3 !important;
+                text-align: center !important;
+            }
+            #${ACCESS_DELAY_OVERLAY_ID}.dark .redd-focus-access-delay-message {
+                border-bottom-color: ${REDD.dark.border} !important;
+            }
+            #${ACCESS_DELAY_OVERLAY_ID}.dark .redd-focus-access-delay-figure {
+                border-color: #54595d !important;
+                background: #202122 !important;
+            }
+            #${ACCESS_DELAY_OVERLAY_ID}.dark .redd-focus-access-delay-picture {
+                border-color: #54595d !important;
+                background: #101418 !important;
+            }
+            /* The drawing is black line art */
+            #${ACCESS_DELAY_OVERLAY_ID}.dark img {
+                filter: invert(1) !important;
+            }
+            #${ACCESS_DELAY_OVERLAY_ID}.dark .redd-focus-access-delay-time {
+                color: ${REDD.dark.text} !important;
             }
             @keyframes redd-focus-access-breathe {
                 0%, 100% { transform: scale(1); }
@@ -1708,7 +1753,7 @@
     function startAccessDelayGate(seconds, message) {
         const countdownSeconds = Math.max(5, Math.min(600, parseInt(seconds, 10) || 10));
         const trimmed = typeof message === 'string' ? message.trim() : '';
-        const delayMessage = trimmed || "What's your intention?";
+        const delayMessage = trimmed || "Hold your horses. What did you come here for?";
         if (accessDelayActive) return;
         accessDelayActive = true;
         ensureAccessDelayCssInjected();
@@ -1720,6 +1765,7 @@
             if (!overlay) {
                 overlay = document.createElement('div');
                 overlay.id = ACCESS_DELAY_OVERLAY_ID;
+                overlay.classList.toggle('dark', currentTheme === 'dark');
                 overlay.setAttribute('role', 'dialog');
                 overlay.setAttribute('aria-live', 'polite');
                 overlay.setAttribute('aria-label', 'Opening site after a short delay');
@@ -1730,7 +1776,7 @@
                 overlay.appendChild(messageEl);
 
                 const img = document.createElement('img');
-                img.src = chrome.runtime.getURL('images/calm.svg');
+                img.src = chrome.runtime.getURL('images/horse-calm.svg');
                 img.alt = '';
                 img.setAttribute('aria-hidden', 'true');
 
@@ -1738,8 +1784,13 @@
                 timeEl.className = 'redd-focus-access-delay-time';
                 timeEl.textContent = String(countdownSeconds);
 
-                overlay.appendChild(img);
-                overlay.appendChild(timeEl);
+                const picture = document.createElement('div');
+                picture.className = 'redd-focus-access-delay-picture';
+                picture.appendChild(img);
+                const figure = document.createElement('div');
+                figure.className = 'redd-focus-access-delay-figure';
+                figure.append(picture, timeEl);
+                overlay.appendChild(figure);
                 (getUiLayer() || document.body || document.documentElement).appendChild(overlay);
                 refreshGrayscaleFilter();
                 requestAnimationFrame(function () {
@@ -2372,12 +2423,12 @@
 
     // --- Perform one-time initial setup, protected by the flag ---
     if (window.hasRun) {
-        console.log(`ReDD Focus listener re-established for: ${currentSiteIdentifier}. Page already initialized.`);
+        console.log(`Focused Ah Horse listener re-established for: ${currentSiteIdentifier}. Page already initialized.`);
         return;
     }
     window.hasRun = true;
 
-    console.log(`ReDD Focus running on: ${currentSiteIdentifier}. (Detected Platform: ${currentPlatform || 'None'})`);
+    console.log(`Focused Ah Horse running on: ${currentSiteIdentifier}. (Detected Platform: ${currentPlatform || 'None'})`);
 
     // Initial application of settings (polling will handle subsequent changes)
     if (currentPlatform) {

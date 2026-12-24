@@ -421,6 +421,8 @@ function connectNative() {
 // start of each calendar month, so no two months can be linked. Nothing about
 // sites, settings, or the user is sent. Users can turn it off in Settings.
 // Firefox sends no ping; it is counted from Mozilla's own add-on statistics.
+// Off in this fork: the count goes to the original extension's server.
+const SEND_USAGE_PING = false;
 const PING_URL = "https://plan.digitalhabits.org/api/ping";
 const PING_STATE_KEY = "usagePing";
 const PING_ENABLED_KEY = "usagePingEnabled";
@@ -474,7 +476,7 @@ async function syncEulaWithApp() {
 }
 
 async function pingAllowed() {
-  if (IS_FIREFOX) return false;
+  if (!SEND_USAGE_PING || IS_FIREFOX) return false;
   if (!(await syncEulaWithApp())) return false;
   // Unpacked developer copies are not counted. getSelf needs no permission.
   if (chrome.management && chrome.management.getSelf) {
