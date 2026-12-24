@@ -510,6 +510,116 @@ button[id$="AddElementButton"].active:hover {
     border-radius: 2px;
 }
 
+/* ---------- Timers (timers-popup.js) ---------- */
+
+.a-toggle.has-timer-btn > label {
+    max-width: calc(100% - 58px);
+}
+
+.timer-btn {
+    flex: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 2px;
+    background: none;
+    color: var(--t-muted);
+    font: 400 14px/var(--selector-box-size) var(--font-body);
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.a-toggle.has-timer-btn > .timer-btn {
+    position: absolute;
+    top: 0;
+    right: 0;
+}
+
+/* The tap area reaches past the small icon. */
+.timer-btn::after {
+    content: "";
+    position: absolute;
+    inset: -5px -4px -5px -12px;
+}
+
+.custom-element-buttons .timer-btn {
+    position: relative;
+}
+
+.custom-element-buttons .timer-btn::after {
+    inset: -5px;
+}
+
+.timer-btn svg {
+    display: block;
+    width: var(--selector-box-size);
+    height: var(--selector-box-size);
+    opacity: 0.6;
+}
+
+.timer-btn.is-set {
+    color: var(--t-link);
+}
+
+.timer-btn:hover,
+.timer-btn.is-editing {
+    color: var(--t-link-hover);
+}
+
+.timer-btn:hover svg,
+.timer-btn.is-editing svg {
+    opacity: 1;
+}
+
+.timer-btn.is-set:hover {
+    text-decoration: underline;
+}
+
+.timer-btn:focus-visible {
+    outline: 2px solid var(--t-blue);
+    outline-offset: 2px;
+}
+
+.timer-btn:disabled {
+    opacity: 0.55;
+    color: var(--t-muted);
+    text-decoration: none;
+    cursor: not-allowed;
+}
+
+/* Ticked is always hidden, so its timer is waiting. */
+.a-toggle:has(input:checked) .timer-btn.is-set {
+    color: var(--t-muted);
+    text-decoration: line-through;
+}
+
+.timer-editor {
+    line-height: 1.5;
+}
+
+.a-toggle > .timer-editor {
+    margin: 8px 0 4px calc((var(--selector-box-size) + var(--selector-gap)) * -1);
+}
+
+.custom-elements > .timer-editor {
+    margin: 0 0 var(--selector-row-spacing);
+}
+
+.timer-editor .feature-panel-line {
+    white-space: nowrap;
+}
+
+.timer-editor .timer-note {
+    margin: 8px 0 0;
+    font-size: 13px;
+    color: var(--t-muted);
+}
+
+.timer-minutes.is-invalid {
+    border-color: var(--t-red);
+    box-shadow: inset 0 0 0 1px var(--t-red);
+}
+
 /* ---------- Buttons ---------- */
 
 #saveButton,

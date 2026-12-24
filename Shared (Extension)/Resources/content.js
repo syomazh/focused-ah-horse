@@ -31,7 +31,8 @@
         ['linkedinNotifications', '#interop-outlet'],
     ]);
 
-    function createStyleElement(some_style_id, some_css) {
+    // settingName: whose shadow root to reach, when the id isn't its name plus "Style" (timers.js).
+    function createStyleElement(some_style_id, some_css, settingName) {
         // Helper function to inject or update a style element in a given root
         function injectStyle(root, styleId, css) {
             if (!root) return;
@@ -51,9 +52,10 @@
         // document.head may not exist yet at document_start
         const styleRoot = document.head || document.documentElement;
         injectStyle(styleRoot, some_style_id, some_css);
+        if (globalThis.focusPage && globalThis.focusPage.onStyle) globalThis.focusPage.onStyle(some_style_id);
 
         // Style ids are the setting's name followed by "Style"
-        const shadowHostSelector = shadowHostBySetting.get(some_style_id.replace(/Style$/, ''));
+        const shadowHostSelector = shadowHostBySetting.get(settingName || some_style_id.replace(/Style$/, ''));
         if (shadowHostSelector) {
             const shadowHost = document.querySelector(shadowHostSelector);
             if (shadowHost && shadowHost.shadowRoot) {
@@ -2420,6 +2422,12 @@
             return true; // async response
         }
     });
+
+    // For timers.js, which runs next.
+    globalThis.focusPage = {
+        site: currentSiteIdentifier, createStyleElement, getUiLayer, releaseUiLayerIfEmpty,
+        isDark: () => currentTheme === 'dark',
+    };
 
     // --- Perform one-time initial setup, protected by the flag ---
     if (window.hasRun) {

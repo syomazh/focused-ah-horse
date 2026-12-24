@@ -306,7 +306,7 @@ document.addEventListener('DOMContentLoaded', function () {
             // no "we count" line and no "How we count" details.
             if (chrome.runtime.getURL('').startsWith('moz-extension://')) {
                 const lead = document.getElementById('eula-privacy-lead');
-                if (lead) lead.textContent = 'It collects nothing and sends nothing. It is a horse.';
+                if (lead) lead.textContent = 'Everything stays in your browser. It is a horse.';
                 const details = document.getElementById('eula-how-we-count');
                 if (details) details.style.display = 'none';
             }
@@ -606,6 +606,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 return !key.endsWith('RedirectUrl');
             });
             if (active.length > 0) return true;
+            if (window.siteHasTimers && window.siteHasTimers()) return true;
             const listId = (currentPlatform ? currentSiteIdentifier : 'generic') + 'CustomElements';
             const list = document.getElementById(listId);
             return !!(list && list.children.length > 0);
@@ -1251,7 +1252,7 @@ document.addEventListener('DOMContentLoaded', function () {
             lockBtn.addEventListener('click', function () {
                 if (!isSettingsLocked) {
                     if (!hasSomethingToLock()) {
-                        showToast('The stable is empty. Hide something or turn on one of the three settings at the top, then lock it.');
+                        showToast('The stable is empty. Hide something or turn on one of the settings at the top, then lock it.');
                         return;
                     }
                     const waitSecs = clampSecondsField(unlockWaitTime);

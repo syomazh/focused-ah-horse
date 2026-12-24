@@ -11,9 +11,11 @@ A horse that puts blinkers on distracting websites. A browser extension for Fire
 | **Dapple grey** | Turns the site greyscale |
 | **Hold your horses** | Makes you wait before the site opens |
 | **Trot elsewhere** | Sends you to another page instead |
+| **Back to the stable** | Blocks the whole site after so many minutes a day |
+| **The clock beside any item** | Hides just that item after so many minutes a day |
 | **The padlock** | Locks the stable, so undoing any of this takes a wait |
 
-It collects nothing and sends nothing. Settings stay in your browser.
+It sends nothing anywhere. Your settings, and today's minutes on sites with a timer, stay in your browser.
 
 ## Try it
 
