@@ -2257,7 +2257,8 @@
             const onHome = window.location.pathname === '/home';
             document.documentElement.toggleAttribute('data-dh-x-home', onHome);
             // With the For You tab hidden, leave it for Following if X opened on For You.
-            if (onHome && lastAppliedSettings.xForYou === 'hidden') {
+            const forYouTimer = document.getElementById('xForYouTimer'); // timers.js
+            if (onHome && (lastAppliedSettings.xForYou === 'hidden' || (forYouTimer && forYouTimer.textContent))) {
                 // Site rebuilt in Dec 2026: tabs are buttons named by data-pinned-timeline.
                 const forYou = document.querySelector('main [role="tab"][data-pinned-timeline="for-you"]');
                 const following = document.querySelector('main [role="tab"][data-pinned-timeline="following"]');

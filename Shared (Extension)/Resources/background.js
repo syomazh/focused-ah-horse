@@ -37,7 +37,9 @@ const BLOCKED_PAGE_PREFIX = chrome.runtime.getURL("blocked.html");
 const IS_SAFARI = BLOCKED_PAGE_PREFIX.startsWith("safari-web-extension://");
 const IS_IOS = /\b(iPhone|iPad|iPod)\b/i.test(navigator.userAgent || "")
   || (/\bMacintosh\b/i.test(navigator.userAgent || "") && /\bMobile\//i.test(navigator.userAgent || ""));
-const USE_REDD_BLOCK_NATIVE = !IS_IOS;
+// This fork leaves out the nativeMessaging permission: Firefox for Android
+// refuses to install an extension that asks for it.
+const USE_REDD_BLOCK_NATIVE = !IS_IOS && typeof chrome.runtime.connectNative === "function";
 
 function hostnameOf(url) {
   try {
@@ -564,6 +566,18 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message && message.type === "getBlocklist") {
     sendResponse({ blocklist, blocks: activeBlocks });
     return true;
+  }
+  // Minutes left on this tab's site, from timers.js.
+  if (message && message.type === "timeLeft" && sender.tab && chrome.action) {
+    const tabId = sender.tab.id;
+    // Not every browser has all of these (Firefox for Android, for one).
+    if (chrome.action.setBadgeText) chrome.action.setBadgeText({ tabId, text: message.text });
+    if (chrome.action.setBadgeBackgroundColor) chrome.action.setBadgeBackgroundColor({ tabId, color: message.soon ? "#bf3c2c" : "#54595d" });
+    if (chrome.action.setBadgeTextColor) chrome.action.setBadgeTextColor({ tabId, color: "#ffffff" });
+    // Firefox for Android uses this as the extension's name in its menu, so keep the name in it.
+    const name = chrome.runtime.getManifest().name;
+    if (chrome.action.setTitle) chrome.action.setTitle({ tabId, title: message.title ? `${name}: ${message.title}` : name });
+    return;
   }
   if (message && message.type === "syncEula") {
     syncEulaWithApp().then(sendResponse, () => sendResponse(false));

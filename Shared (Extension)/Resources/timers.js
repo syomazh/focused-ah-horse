@@ -2,8 +2,11 @@
  * Timers, on the page: hide an item, or block the whole site, once the site
  * has been on screen for so many minutes today. timers-popup.js sets them.
  *
- * storage.sync  `${site}Timers`   { site: 20, items: { instagramReels: 10 }, picks: { "<selector>": 5 } }
+ * storage.sync  `${site}Timers`   { site: 20, items: { instagramReels: 10 }, picks: { "<selector>": 5 }, names: { instagramReels: "Reels" } }
  * storage.local `timerUse:${site}` { day: "2026-12-24", seconds: 340, at: <ms> }
+ *
+ * What is left shows as a number on the toolbar icon, and as a short note on
+ * the page close to the end (NOTE_AT).
  *
  * Time is counted only on sites that have a timer, only while the page is
  * visible, and starts again at midnight. Nothing leaves the browser.
@@ -20,6 +23,10 @@
         body: (minutes, site) => `You’ve had your ${minutes} ${minutes === 1 ? 'minute' : 'minutes'} on ${site}. It opens again at midnight.`,
         caption: 'Back in the stable',
         picture: 'images/horse-calm.svg',
+        siteLeft: (minutes, site) => `${minutes} ${minutes === 1 ? 'minute' : 'minutes'} left on ${site}`,
+        itemLeft: (what, minutes) => `${what} will hide in ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`,
+        andMore: (first, more) => `${first} and ${more} more`,
+        unnamed: 'Something you lassoed',
     };
 
     const site = page.site;
@@ -28,6 +35,8 @@
     const USE_PREFIX = 'timerUse:';
     const USE_KEY = USE_PREFIX + site;
     const SAVE_EVERY = 5; // seconds
+    const NOTE_AT = { site: [5, 1], item: [1] }; // minutes left
+    const NOTE_SECONDS = 6;
     const displayName = location.hostname.replace(/^www\./, '');
 
     let rules = null;
@@ -170,6 +179,107 @@
     function apply() {
         applyHiding();
         applyBlocking();
+        showLeft();
+    }
+
+    // --- What is left ---
+
+    // Items that are ticked in the popup are hidden already, whatever their timer says.
+    let ticked = new Set();
+    function readTicked(then) {
+        const items = Object.keys((rules && rules.items) || {});
+        chrome.storage.sync.get(items.map(item => item + 'Status'), result => {
+            ticked = new Set(items.filter(item => { const v = result[item + 'Status']; return v === true || (typeof v === 'string' && v !== 'On'); }));
+            then();
+        });
+    }
+
+    /** Every timer on this page: { minutes, site } for the site, { minutes, name } for the rest. */
+    function allTimers() {
+        const list = [];
+        if (!rules) return list;
+        if (rules.site > 0) list.push({ minutes: rules.site, site: true });
+        const names = rules.names || {};
+        Object.entries(rules.items || {}).forEach(([item, minutes]) => {
+            if (ticked.has(item)) return;
+            // Without a saved name: instagramSuggestedPosts -> Suggested posts
+            const plain = item.replace(/^[a-z]+/, '').replace(/([a-z])([A-Z])/g, (m, a, b) => `${a} ${b.toLowerCase()}`);
+            list.push({ minutes, name: names[item] || plain });
+        });
+        picks.forEach(p => {
+            const minutes = (rules.picks || {})[typeof p === 'string' ? p : p.selector];
+            if (minutes && p.enabled === false) list.push({ minutes, name: p.name || TEXT.unnamed });
+        });
+        return list;
+    }
+
+    function describe(due, minutes) {
+        if (due.some(t => t.site)) return TEXT.siteLeft(minutes, displayName);
+        return TEXT.itemLeft(due.length > 1 ? TEXT.andMore(due[0].name, due.length - 1) : due[0].name, minutes);
+    }
+
+    // The toolbar number: minutes until the next thing happens (background.js sets it).
+    let shownLeft = '';
+    function showLeft() {
+        const used = usedSeconds();
+        const ahead = blockScreen ? [] : allTimers().filter(t => t.minutes * 60 > used);
+        const next = Math.min(...ahead.map(t => t.minutes));
+        const seconds = next * 60 - used;
+        const minutes = Math.ceil(seconds / 60);
+        const left = ahead.length
+            ? { text: String(minutes), title: describe(ahead.filter(t => t.minutes === next), minutes), soon: seconds <= 60 }
+            : { text: '', title: '', soon: false };
+        const key = JSON.stringify(left);
+        if (key === shownLeft || (!shownLeft && !left.text)) return;
+        shownLeft = key;
+        chrome.runtime.sendMessage({ type: 'timeLeft', ...left }, () => { void chrome.runtime.lastError; });
+    }
+
+    let note = null;
+    function showNote(text) {
+        if (note) note.remove();
+        const host = document.createElement('div');
+        host.id = 'focus-timer-note';
+        host.setAttribute('role', 'status');
+        const box = { position: 'fixed', inset: '0', display: 'block', margin: '0', padding: '0', 'z-index': '2147483646', 'pointer-events': 'none' };
+        Object.keys(box).forEach(k => host.style.setProperty(k, box[k], 'important'));
+        const root = host.attachShadow({ mode: 'closed' });
+        const style = document.createElement('style');
+        style.textContent = `
+            div { position: absolute; right: 20px; bottom: 20px; box-sizing: border-box; max-width: calc(100% - 32px); padding: 7px 12px;
+                border: 1px solid #a2a9b1; border-radius: 2px; background: #f8f9fa; color: #202122; font: 14px/1.4 sans-serif;
+                opacity: 0; animation: note ${NOTE_SECONDS}s ease-in-out; }
+            .dark { border-color: #72777d; background: #202122; color: #eaecf0; }
+            @media (max-width: 600px) { div { right: auto; left: 50%; transform: translateX(-50%); bottom: 76px; width: max-content; } }
+            @keyframes note { 0%, 100% { opacity: 0; } 10%, 85% { opacity: 0.95; } }`;
+        const line = document.createElement('div');
+        line.textContent = text;
+        line.classList.toggle('dark', page.isDark());
+        root.append(style, line);
+        (page.getUiLayer() || document.body || document.documentElement).append(host);
+        note = host;
+        setTimeout(() => {
+            host.remove();
+            if (note === host) note = null;
+            page.releaseUiLayerIfEmpty();
+        }, NOTE_SECONDS * 1000);
+    }
+
+    /** A note as the time left passes one of the NOTE_AT marks. The site's own comes first. */
+    function noteIfClose(before, after) {
+        const passed = (t, mark) => {
+            const at = (t.minutes - mark) * 60;
+            return at > 0 && before < at && after >= at;
+        };
+        const timers = allTimers();
+        for (const mark of NOTE_AT.site) {
+            const due = timers.filter(t => t.site && passed(t, mark));
+            if (due.length) return showNote(describe(due, mark));
+        }
+        for (const mark of NOTE_AT.item) {
+            const due = timers.filter(t => !t.site && passed(t, mark));
+            if (due.length) return showNote(describe(due, mark));
+        }
     }
 
     // --- Counting ---
@@ -199,7 +309,9 @@
         if (!hasTimers()) return;
         const waiting = document.getElementById('redd-focus-access-delay');
         if (document.visibilityState === 'visible' && !blockScreen && !waiting) {
+            const before = usedSeconds();
             pending += elapsed;
+            noteIfClose(before, usedSeconds());
             if (pending >= SAVE_EVERY) save();
         }
         const hidden = applied.size;
@@ -216,15 +328,17 @@
             use = local[USE_KEY] || null;
             const old = Object.keys(local).filter(k => k.startsWith(USE_PREFIX) && local[k].day !== today());
             if (old.length) chrome.storage.local.remove(old);
-            if (hasTimers()) apply();
+            if (hasTimers()) readTicked(apply);
         });
     });
 
     chrome.storage.onChanged.addListener((changes, area) => {
         if (area === 'local' && changes[USE_KEY]) use = changes[USE_KEY].newValue || null;
-        else if (area === 'sync' && (changes[RULES_KEY] || changes[PICKS_KEY])) {
+        else if (area === 'sync' && Object.keys(changes).some(k => k === RULES_KEY || k === PICKS_KEY || (rules && rules.items && k.replace(/Status$/, '') in rules.items))) {
             if (changes[RULES_KEY]) rules = changes[RULES_KEY].newValue || null;
             if (changes[PICKS_KEY]) picks = Array.isArray(changes[PICKS_KEY].newValue) ? changes[PICKS_KEY].newValue : [];
+            readTicked(apply);
+            return;
         } else return;
         apply();
     });

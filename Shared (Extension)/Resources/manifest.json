@@ -3,7 +3,7 @@
   "default_locale": "en",
   "name": "Focused Ah Horse",
   "description": "A horse that puts blinkers on distracting websites (YouTube, Instagram, Reddit and more).",
-  "version": "6.12.1",
+  "version": "6.13.3",
   "icons": {
     "48": "images/icon-48.png",
     "96": "images/icon-96.png",
@@ -47,8 +47,7 @@
   "permissions": [
     "storage",
     "tabs",
-    "activeTab",
-    "nativeMessaging"
+    "activeTab"
   ],
   "web_accessible_resources": [
     {

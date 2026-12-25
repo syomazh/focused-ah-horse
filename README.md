@@ -20,6 +20,7 @@ It sends nothing anywhere. Your settings, and today's minutes on sites with a ti
 ## Try it
 
 - **Firefox:** open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and choose `Shared (Extension)/Resources/manifest.json`.
+- **Firefox on Android:** turn on USB debugging on the phone and "Remote debugging via USB" in Firefox's settings, plug it in, then run `npx web-ext run --target firefox-android --android-device <id from adb devices> --source-dir "Shared (Extension)/Resources"`.
 - **Chrome or Edge:** open `chrome://extensions`, turn on Developer mode, click **Load unpacked** and choose `Shared (Extension)/Resources`.
 
 ## Where things are

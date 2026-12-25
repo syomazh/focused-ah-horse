@@ -516,6 +516,10 @@ button[id$="AddElementButton"].active:hover {
     max-width: calc(100% - 58px);
 }
 
+.a-toggle.has-timer-btn:has(> .timer-btn.is-set) > label {
+    max-width: calc(100% - 82px);
+}
+
 .timer-btn {
     flex: none;
     margin: 0;
@@ -613,6 +617,10 @@ button[id$="AddElementButton"].active:hover {
     margin: 8px 0 0;
     font-size: 13px;
     color: var(--t-muted);
+}
+
+.timer-stale {
+    margin: 0 0 12px;
 }
 
 .timer-minutes.is-invalid {
@@ -1088,6 +1096,11 @@ footer a,
 footer a:visited {
     color: var(--t-link);
     font-weight: 400;
+}
+
+/* Room to scroll a field above the keyboard (phone.js) */
+.has-keyboard-room {
+    padding-bottom: 60vh !important;
 }
 
 /* ---------- Phones: bigger boxes and more room to tap ---------- */

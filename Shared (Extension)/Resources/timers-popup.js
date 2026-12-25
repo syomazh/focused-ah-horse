@@ -10,8 +10,11 @@ document.addEventListener('DOMContentLoaded', function () {
         siteBefore: 'Block the site after',
         itemBefore: 'Hide after',
         up: 'Time’s up',
+        left: minutes => `${minutes} min left`,
         locked: 'The stable is locked, so you can only make this shorter.',
         lockedItem: 'The stable is locked',
+        updated: 'This horse was updated. Restart it to finish.',
+        restart: 'Restart',
     };
     const CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
     const MAX_MINUTES = 1440;
@@ -38,11 +41,16 @@ document.addEventListener('DOMContentLoaded', function () {
     // A timer's key is ['site'], ['items', name] or ['picks', selector].
     const get = key => (key.length === 1 ? rules.site : (rules[key[0]] || {})[key[1]]) || 0;
 
-    function set(key, minutes) {
-        const next = { site: rules.site || 0, items: { ...rules.items }, picks: { ...rules.picks } };
+    function set(key, minutes, name) {
+        const next = { site: rules.site || 0, items: { ...rules.items }, picks: { ...rules.picks }, names: { ...rules.names } };
         if (key.length === 1) next.site = minutes;
         else if (minutes) next[key[0]][key[1]] = minutes;
         else delete next[key[0]][key[1]];
+        // The page can't see the popup's labels, so keep the names it may need.
+        if (key[0] === 'items') {
+            if (minutes) next.names[key[1]] = name;
+            else delete next.names[key[1]];
+        }
         rules = next;
         const empty = !next.site && !Object.keys(next.items).length && !Object.keys(next.picks).length;
         const storageKey = `${site}Timers`;
@@ -57,7 +65,9 @@ document.addEventListener('DOMContentLoaded', function () {
     function stateText(key) {
         const minutes = get(key);
         if (!minutes) return '';
-        return usedSeconds() >= minutes * 60 ? TEXT.up : `${minutes} min`;
+        const left = Math.ceil(minutes - usedSeconds() / 60);
+        if (left <= 0) return TEXT.up;
+        return left < minutes ? TEXT.left(left) : `${minutes} min`;
     }
 
     // --- The editor: one at a time ---
@@ -124,7 +134,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
             closeEditor();
-            set(key, minutes);
+            set(key, minutes, button.timerName);
             if (beforeSet) beforeSet();
         };
         done.addEventListener('click', commit);
@@ -174,7 +184,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (text) button.textContent = text;
         else button.innerHTML = CLOCK;
         button.disabled = blocked;
-        button.title = blocked ? TEXT.lockedItem : text ? 'Change the timer' : 'Hide after a time';
+        button.title = blocked ? TEXT.lockedItem : text ? `Hides after ${get(button.timerKey)} min a day` : 'Hide after a time';
         button.setAttribute('aria-label', `Timer for ${button.timerName}${text ? `: ${text}` : ''}`);
     }
 
@@ -264,6 +274,30 @@ document.addEventListener('DOMContentLoaded', function () {
         chrome.storage.sync.set({ [`${site}Timers`]: rules });
     }
 
+    /*
+     * Loaded from a folder, the browser reads this popup from disk every time
+     * but keeps running the old page scripts until the extension restarts, so
+     * a new timer would look fine and do nothing. Raise the version in
+     * manifest.json with every change and this notices.
+     */
+    function offerRestart() {
+        fetch(chrome.runtime.getURL('manifest.json')).then(r => r.json()).then(onDisk => {
+            const scroll = document.querySelector('.popup-main-scroll');
+            if (onDisk.version === chrome.runtime.getManifest().version || !scroll) return;
+            const note = document.createElement('div');
+            note.className = 'page-needs-reload timer-stale';
+            note.setAttribute('role', 'status');
+            const text = document.createElement('p');
+            text.textContent = TEXT.updated;
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = TEXT.restart;
+            button.addEventListener('click', () => chrome.runtime.reload());
+            note.append(text, button);
+            scroll.prepend(note);
+        }).catch(() => { /* nothing to offer */ });
+    }
+
     function start(url) {
         const parsed = new URL(url);
         if (!/^https?:$/.test(parsed.protocol)) return;
@@ -271,6 +305,7 @@ document.addEventListener('DOMContentLoaded', function () {
         site = platform || parsed.hostname;
         host = parsed.hostname.replace(/^www\./, '');
         const useKey = `timerUse:${site}`;
+        offerRestart();
         const keys = { rules: `${site}Timers`, picks: `${site}CustomHiddenElements`, lock: `${site}SettingsLocked` };
 
         chrome.storage.sync.get(Object.values(keys), synced => {
